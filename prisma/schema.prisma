@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  password      String?
+  phone         String?
+  avatar        String?
+  role          String    @default("user")
+  isVerified    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  bookings      Booking[]
+  reviews       Review[]
+  favorites     FavoriteTour[]
+}
+
+model TourPackage {
+  id            String    @id @default(cuid())
+  title         String
+  slug          String    @unique
+  description   String
+  shortDesc     String?
+  location      String
+  country       String    @default("Bangladesh")
+  duration      String
+  durationDays  Int
+  category      String
+  difficulty    String    @default("Easy")
+  maxTravelers  Int       @default(20)
+  pricePerPerson Float
+  groupPrice    Float?
+  discount      Float     @default(0)
+  featured      Boolean   @default(false)
+  popular       Boolean   @default(false)
+  seasonalOffer Boolean   @default(false)
+  seasonalDiscount Float?
+  image         String?
+  images        String    @default("[]")
+  videoUrl      String?
+  mapEmbedUrl   String?
+  includes      String    @default("[]")
+  excludes      String    @default("[]")
+  itinerary     String    @default("[]")
+  highlights    String    @default("[]")
+  rating        Float     @default(0)
+  reviewCount   Int       @default(0)
+  bookedCount   Int       @default(0)
+  status        String    @default("active")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  bookings      Booking[]
+  reviews       Review[]
+  favorites     FavoriteTour[]
+}
+
+model Booking {
+  id            String    @id @default(cuid())
+  bookingCode   String    @unique
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id])
+  tourPackageId String
+  tourPackage   TourPackage @relation(fields: [tourPackageId], references: [id])
+  fullName      String
+  email         String
+  phone         String
+  travelersCount Int
+  travelDate    DateTime?
+  totalPrice    Float
+  discountApplied Float    @default(0)
+  status        String    @default("pending")
+  paymentMethod String?
+  paymentStatus String    @default("pending")
+  specialNotes  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Review {
+  id            String    @id @default(cuid())
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id])
+  tourPackageId String
+  tourPackage   TourPackage @relation(fields: [tourPackageId], references: [id])
+  rating        Int
+  title         String?
+  comment       String
+  isVerified    Boolean   @default(false)
+  isApproved    Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model FavoriteTour {
+  id            String    @id @default(cuid())
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id])
+  tourPackageId String
+  tourPackage   TourPackage @relation(fields: [tourPackageId], references: [id])
+  createdAt     DateTime  @default(now())
+  @@unique([userId, tourPackageId])
+}
+
+model BlogPost {
+  id            String    @id @default(cuid())
+  title         String
+  slug          String    @unique
+  excerpt       String?
+  content       String
+  image         String?
+  author        String    @default("Go Green Tours")
+  category      String?
+  tags          String    @default("[]")
+  published     Boolean   @default(true)
+  viewCount     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model ContactMessage {
+  id            String    @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  subject       String
+  message       String
+  isRead        Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+}
+
+model Newsletter {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+}
